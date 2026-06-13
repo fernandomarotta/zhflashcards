@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swiss Civic Vocabulary — Flashcards</title>
+<style>
+  :root {
+    --bg: #f4f1ec;
+    --card-bg: #ffffff;
+    --ink: #2b2b2b;
+    --muted: #8a8378;
+    --accent: #a3402b;
+    --accent-light: #d97b5f;
+    --green: #4f7942;
+    --gold: #b8860b;
+    --border: #ddd6cc;
+    --shadow: rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Georgia', 'Iowan Old Style', serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 60px;
+  }
+  h1 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin: 0 0 4px;
+    letter-spacing: 0.5px;
+    text-align: center;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-bottom: 18px;
+    text-align: center;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 16px;
+    max-width: 480px;
+  }
+  .toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle input { accent-color: var(--accent); cursor: pointer; }
+
+  .stats {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  .stats strong { color: var(--ink); }
+
+  .card-wrap {
+    width: 100%;
+    max-width: 420px;
+    perspective: 1200px;
+  }
+  .card {
+    position: relative;
+    width: 100%;
+    min-height: 220px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 6px 18px var(--shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 28px 20px;
+    cursor: pointer;
+    transition: box-shadow 0.2s ease;
+  }
+  .card:hover { box-shadow: 0 8px 22px var(--shadow); }
+  .card.known {
+    border-color: var(--green);
+  }
+  .card.bookmarked {
+    border-color: var(--gold);
+  }
+  .card-label {
+    position: absolute;
+    top: 14px;
+    left: 18px;
+    font-size: 0.7rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .card-index {
+    position: absolute;
+    top: 14px;
+    right: 50px;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+  .bookmark-btn {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 4px;
+    color: var(--border);
+  }
+  .bookmark-btn.active {
+    color: var(--gold);
+  }
+  .known-badge {
+    position: absolute;
+    bottom: 14px;
+    right: 18px;
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    color: var(--green);
+    text-transform: uppercase;
+  }
+  .word {
+    font-size: 1.8rem;
+    font-weight: 600;
+    line-height: 1.3;
+    word-break: break-word;
+  }
+  .hint {
+    margin-top: 14px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .speak-btn {
+    margin-top: 16px;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+  }
+  .speak-btn:hover { background: #f8f0ec; }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 22px;
+    max-width: 460px;
+  }
+  button.ctrl {
+    font-family: inherit;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    transition: background 0.15s ease, transform 0.05s ease;
+  }
+  button.ctrl:active { transform: scale(0.97); }
+  button.ctrl:hover { background: #efe9e2; }
+  button.ctrl.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  button.ctrl.primary:hover { background: var(--accent-light); }
+  button.ctrl.known-toggle.is-known {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+
+  .nav-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 14px;
+  }
+
+  .goto-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    font-size: 0.85rem;
+  }
+  .goto-row input {
+    width: 60px;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    text-align: center;
+  }
+
+  .reset-row {
+    margin-top: 28px;
+  }
+  button.reset {
+    background: none;
+    border: none;
+    color: var(--muted);
+    text-decoration: underline;
+    font-size: 0.8rem;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  button.reset:hover { color: var(--accent); }
+
+  .empty-state {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.95rem;
+    padding: 40px 20px;
+  }
+
+  @media (max-width: 380px) {
+    .word { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Swiss Civic Vocabulary</h1>
+<div class="subtitle">German → English flashcards</div>
+
+<div class="toolbar">
+  <label class="toggle">
+    <input type="checkbox" id="hideKnown">
+    Hide known cards
+  </label>
+  <label class="toggle">
+    <input type="checkbox" id="bookmarkedOnly">
+    Bookmarked only
+  </label>
+</div>
+
+<div class="stats" id="stats"></div>
+
+<div class="card-wrap">
+  <div class="card" id="card">
+    <div class="card-label" id="cardLabel">German</div>
+    <div class="card-index" id="cardIndex"></div>
+    <button class="bookmark-btn" id="bookmarkBtn" title="Bookmark as difficult">★</button>
+    <div class="word" id="word">—</div>
+    <div class="hint" id="hint">Tap card to flip</div>
+    <button class="speak-btn" id="speakBtn" title="Listen (German)">🔊</button>
+    <div class="known-badge" id="knownBadge" style="display:none;">✓ Known</div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="ctrl known-toggle" id="knownBtn">Mark as known</button>
+</div>
+
+<div class="nav-row">
+  <button class="ctrl" id="prevBtn">◀ Prev</button>
+  <button class="ctrl primary" id="randomBtn">🔀 Random</button>
+  <button class="ctrl" id="nextBtn">Next ▶</button>
+</div>
+
+<div class="goto-row">
+  <span>Go to card #</span>
+  <input type="number" id="gotoInput" min="1">
+  <button class="ctrl" id="gotoBtn">Go</button>
+</div>
+
+<div class="reset-row">
+  <button class="reset" id="resetBtn">Reset all progress</button>
+</div>
+
+<script>
+// ============ DATA ============
+const CARDS = [{"de": "Abfallentsorgung", "en": "Waste disposal"}, {"de": "Agrarstaat", "en": "Agrarian state"}, {"de": "Amphitheater", "en": "Amphitheatre"}, {"de": "Anhang", "en": "Appendix"}, {"de": "Arbeitnehmende", "en": "Employees / Workers"}, {"de": "Armbrust", "en": "Crossbow"}, {"de": "Augenzeuge", "en": "Eyewitness"}, {"de": "Autonomie", "en": "Autonomy / Self-government"}, {"de": "Badekultur", "en": "Bathing culture"}, {"de": "Behörde", "en": "Public authority / Agency"}, {"de": "Bildnachweise", "en": "Image credits"}, {"de": "Bundesgericht", "en": "Federal Supreme Court"}, {"de": "Bundeskanzlei", "en": "Federal Chancellery"}, {"de": "Bundesrat", "en": "Federal Council (Swiss Government)"}, {"de": "Bundesstaat", "en": "Federal state"}, {"de": "Bundesverfassung", "en": "Federal Constitution"}, {"de": "Böögg", "en": "Snowman figure burned at Sechseläuten"}, {"de": "Bürgerkrieg", "en": "Civil war"}, {"de": "Bürgerrecht", "en": "Citizenship"}, {"de": "Dampfmaschine", "en": "Steam engine"}, {"de": "Demokratie", "en": "Democracy"}, {"de": "Departement", "en": "Department / Ministry"}, {"de": "Eidgenossen", "en": "Confederates (Swiss citizens)"}, {"de": "Eidgenossenschaft", "en": "Confederation"}, {"de": "Einbürgerungen", "en": "Naturalizations"}, {"de": "Einbürgerungsbroschüre", "en": "Naturalization brochure"}, {"de": "Eisenbahnnetz", "en": "Railway network"}, {"de": "Exekutive", "en": "Executive / Government"}, {"de": "Frauenstimmrecht", "en": "Women's right to vote"}, {"de": "Föderalismus", "en": "Federalism"}, {"de": "Gemeindeamt", "en": "Municipal office"}, {"de": "Gemeinschaft", "en": "Community"}, {"de": "Gestaltung", "en": "Design / Layout"}, {"de": "Gewaltentrennung", "en": "Separation of powers"}, {"de": "Gewaltmonopol", "en": "Monopoly on the use of force"}, {"de": "Hauptsitz", "en": "Headquarters"}, {"de": "Helvetier", "en": "Helvetians (Celtic tribe)"}, {"de": "Herausgeberin", "en": "Publisher / Editor"}, {"de": "Herrscher", "en": "Ruler / Sovereign"}, {"de": "Hochansteckende", "en": "Highly contagious"}, {"de": "Holzpfosten", "en": "Wooden posts / Stilts"}, {"de": "Industrialisierung", "en": "Industrialization"}, {"de": "Industriestaat", "en": "Industrial state"}, {"de": "Infektionskrankheit", "en": "Infectious disease"}, {"de": "Initiativrecht", "en": "Right of initiative"}, {"de": "Innerschweiz", "en": "Central Switzerland"}, {"de": "Judikative", "en": "Judiciary"}, {"de": "Kollegialitätsprinzip", "en": "Principle of collegiality"}, {"de": "Konkordanz", "en": "Concordance (Political consensus system)"}, {"de": "Kriegsnationen", "en": "Warring nations"}, {"de": "Kriegsopfer", "en": "War victims"}, {"de": "Landesstreik", "en": "General strike (Swiss national strike in 1918)"}, {"de": "Lebensmittel", "en": "Groceries / Food"}, {"de": "Legislative", "en": "Legislature / Parliament"}, {"de": "Leichte Sprache", "en": "Plain language / Easy language"}, {"de": "Mehrwertsteuer", "en": "Value-added tax (VAT)"}, {"de": "Minderjährige", "en": "Minors (Underage persons)"}, {"de": "Mitsprache", "en": "Co-determination / Right to have a say"}, {"de": "Nationalrat", "en": "National Council (Lower house)"}, {"de": "Neutralität", "en": "Neutrality"}, {"de": "Petitionsrecht", "en": "Right to petition"}, {"de": "Pfahlbauten", "en": "Pile dwellings / Stilt houses"}, {"de": "Raumplanung", "en": "Spatial planning"}, {"de": "Rechtsstaat", "en": "Constitutional state / Rule of law"}, {"de": "Referendumsrecht", "en": "Right to a referendum"}, {"de": "Reformation", "en": "Reformation"}, {"de": "Regierungsgeschäfte", "en": "Government affairs"}, {"de": "Rütlischwur", "en": "Rütli Oath (Foundation oath of Switzerland)"}, {"de": "Schweizer Franken", "en": "Swiss Franc"}, {"de": "Schwingen", "en": "Swiss wrestling"}, {"de": "Sechseläutenplatz", "en": "Sechseläuten square (in Zurich)"}, {"de": "Sichtweisen", "en": "Perspectives / Viewpoints"}, {"de": "Sonderbundskrieg", "en": "Sonderbund War (Swiss civil war in 1847)"}, {"de": "Souverän", "en": "Sovereign / Supreme authority"}, {"de": "Sozialversicherungen", "en": "Social insurances"}, {"de": "Staatshaushalt", "en": "State budget"}, {"de": "Stimmbevölkerung", "en": "Voting population"}, {"de": "Stimmbürger", "en": "Eligible voters"}, {"de": "Stimmrecht", "en": "Right to vote (on issues)"}, {"de": "Stimmzettel", "en": "Ballot paper"}, {"de": "Ständemehr", "en": "Majority of the cantons"}, {"de": "Ständerat", "en": "Council of States (Upper house)"}, {"de": "Teilhabe", "en": "Participation"}, {"de": "Textilindustrie", "en": "Textile industry"}, {"de": "Unabhängigkeit", "en": "Independence"}, {"de": "Unterschriften", "en": "Signatures"}, {"de": "Vereinigte Bundesversammlung", "en": "United Federal Assembly"}, {"de": "Vierwaldstättersee", "en": "Lake Lucerne"}, {"de": "Volksinitiative", "en": "Popular initiative"}, {"de": "Volksmehr", "en": "Majority of the people"}, {"de": "Volksschule", "en": "Public elementary school"}, {"de": "Vorkämpferin", "en": "Pioneer / Champion (female)"}, {"de": "Vorlage", "en": "Proposal / Bill (in voting)"}, {"de": "Vorwort", "en": "Foreword"}, {"de": "Wahlrecht", "en": "Right to vote (for candidates)"}, {"de": "Wasserversorgung", "en": "Water supply"}, {"de": "Wiener Kongress", "en": "Congress of Vienna"}, {"de": "Zentralstaat", "en": "Centralized state"}, {"de": "Zollgebühren", "en": "Customs duties"}, {"de": "Öffentlicher Verkehr", "en": "Public transport"}];
+
+// ============ STATE ============
+const STORAGE_KEY = "swissCivicFlashcards_v2";
+
+let state = {
+  knownIds: [],      // array of indices (into CARDS) marked known
+  bookmarkedIds: [],  // array of indices marked as difficult / bookmarked
+  currentIndex: 0,    // index into CARDS of the currently displayed card
+  flipped: false
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw);
+      if (Array.isArray(saved.knownIds)) state.knownIds = saved.knownIds;
+      if (Array.isArray(saved.bookmarkedIds)) state.bookmarkedIds = saved.bookmarkedIds;
+      if (typeof saved.currentIndex === "number" && saved.currentIndex >= 0 && saved.currentIndex < CARDS.length) {
+        state.currentIndex = saved.currentIndex;
+      }
+    }
+  } catch (e) { /* ignore */ }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      knownIds: state.knownIds,
+      bookmarkedIds: state.bookmarkedIds,
+      currentIndex: state.currentIndex
+    }));
+  } catch (e) { /* ignore */ }
+}
+
+// ============ DOM ============
+const cardEl = document.getElementById("card");
+const statsEl = document.getElementById("stats");
+const knownBtn = document.getElementById("knownBtn");
+const hideKnownToggle = document.getElementById("hideKnown");
+const bookmarkedOnlyToggle = document.getElementById("bookmarkedOnly");
+const gotoInput = document.getElementById("gotoInput");
+
+// ============ HELPERS ============
+function isKnown(idx) {
+  return state.knownIds.includes(idx);
+}
+
+function isBookmarked(idx) {
+  return state.bookmarkedIds.includes(idx);
+}
+
+function activeIndices() {
+  const list = [];
+  for (let i = 0; i < CARDS.length; i++) {
+    if (hideKnownToggle.checked && isKnown(i)) continue;
+    if (bookmarkedOnlyToggle.checked && !isBookmarked(i)) continue;
+    list.push(i);
+  }
+  return list;
+}
+
+function ensureCurrentVisible() {
+  const active = activeIndices();
+  if (active.length === 0) return; // handled separately
+  if (!active.includes(state.currentIndex)) {
+    state.currentIndex = active[0];
+  }
+}
+
+// ============ RENDER ============
+function render() {
+  const active = activeIndices();
+  gotoInput.max = CARDS.length;
+
+  if (active.length === 0) {
+    cardEl.innerHTML = "";
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    if (bookmarkedOnlyToggle.checked) {
+      empty.textContent = "⭐ No bookmarked cards match the current filters. Bookmark some difficult words, or adjust the filters above.";
+    } else {
+      empty.textContent = "🎉 All cards are marked as known! Uncheck \"Hide known cards\" to review them, or reset progress.";
+    }
+    cardEl.appendChild(empty);
+    cardEl.classList.remove("known", "bookmarked");
+    statsEl.innerHTML = `<strong>${state.knownIds.length}</strong> / ${CARDS.length} known &nbsp;·&nbsp; <strong>${state.bookmarkedIds.length}</strong> bookmarked`;
+    return;
+  }
+
+  ensureCurrentVisible();
+  const idx = state.currentIndex;
+  const cardData = CARDS[idx];
+  const known = isKnown(idx);
+  const bookmarked = isBookmarked(idx);
+
+  // rebuild card content (in case empty-state replaced it)
+  cardEl.innerHTML = `
+    <div class="card-label" id="cardLabel"></div>
+    <div class="card-index" id="cardIndex"></div>
+    <button class="bookmark-btn" id="bookmarkBtn" title="Bookmark as difficult">★</button>
+    <div class="word" id="word"></div>
+    <div class="hint" id="hint"></div>
+    <button class="speak-btn" id="speakBtn" title="Listen (German)">🔊</button>
+    <div class="known-badge" id="knownBadge" style="display:none;">✓ Known</div>
+  `;
+  // re-fetch references since innerHTML was replaced
+  const wordE = document.getElementById("word");
+  const hintE = document.getElementById("hint");
+  const labelE = document.getElementById("cardLabel");
+  const indexE = document.getElementById("cardIndex");
+  const badgeE = document.getElementById("knownBadge");
+  const speakE = document.getElementById("speakBtn");
+  const bookmarkE = document.getElementById("bookmarkBtn");
+
+  indexE.textContent = `${idx + 1} / ${CARDS.length}`;
+  cardEl.classList.toggle("known", known);
+  cardEl.classList.toggle("bookmarked", bookmarked);
+  badgeE.style.display = known ? "block" : "none";
+  bookmarkE.classList.toggle("active", bookmarked);
+
+  if (state.flipped) {
+    labelE.textContent = "English";
+    wordE.textContent = cardData.en;
+    hintE.textContent = "Tap card to flip back";
+  } else {
+    labelE.textContent = "German";
+    wordE.textContent = cardData.de;
+    hintE.textContent = "Tap card to flip";
+  }
+
+  speakE.onclick = (e) => {
+    e.stopPropagation();
+    speak(cardData.de);
+  };
+
+  bookmarkE.onclick = (e) => {
+    e.stopPropagation();
+    toggleBookmark();
+  };
+
+  knownBtn.textContent = known ? "✓ Known (click to unmark)" : "Mark as known";
+  knownBtn.classList.toggle("is-known", known);
+
+  statsEl.innerHTML = `<strong>${state.knownIds.length}</strong> / ${CARDS.length} known &nbsp;·&nbsp; <strong>${state.bookmarkedIds.length}</strong> bookmarked &nbsp;·&nbsp; ${active.length} in study set`;
+
+  saveState();
+}
+
+// ============ TTS ============
+let voices = [];
+function loadVoices() {
+  voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+}
+if (window.speechSynthesis) {
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function speak(text) {
+  if (!window.speechSynthesis) {
+    alert("Text-to-speech is not supported in this browser.");
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = "de-DE";
+  const deVoice = voices.find(v => v.lang && v.lang.startsWith("de"));
+  if (deVoice) utter.voice = deVoice;
+  utter.rate = 0.9;
+  window.speechSynthesis.speak(utter);
+}
+
+// ============ NAVIGATION ============
+function flip() {
+  state.flipped = !state.flipped;
+  render();
+}
+
+function goToActivePosition(offset) {
+  const active = activeIndices();
+  if (active.length === 0) return;
+  ensureCurrentVisible();
+  let pos = active.indexOf(state.currentIndex);
+  if (pos === -1) pos = 0;
+  pos = (pos + offset + active.length) % active.length;
+  state.currentIndex = active[pos];
+  state.flipped = false;
+  render();
+}
+
+function goNext() {
+  goToActivePosition(1);
+}
+
+function goPrev() {
+  goToActivePosition(-1);
+}
+
+function goRandom() {
+  const active = activeIndices();
+  if (active.length === 0) return;
+  if (active.length === 1) {
+    state.currentIndex = active[0];
+  } else {
+    let pick;
+    do {
+      pick = active[Math.floor(Math.random() * active.length)];
+    } while (pick === state.currentIndex);
+    state.currentIndex = pick;
+  }
+  state.flipped = false;
+  render();
+}
+
+function goToNumber(n) {
+  const idx = n - 1;
+  if (idx < 0 || idx >= CARDS.length) return;
+  state.currentIndex = idx;
+  state.flipped = false;
+  render();
+}
+
+function toggleKnown() {
+  const active = activeIndices();
+  const idx = state.currentIndex;
+  const pos = active.indexOf(idx);
+  if (isKnown(idx)) {
+    state.knownIds = state.knownIds.filter(i => i !== idx);
+    render();
+  } else {
+    state.knownIds.push(idx);
+    // move to next card in (new) active set
+    if (hideKnownToggle.checked) {
+      const newActive = activeIndices();
+      if (newActive.length === 0) {
+        render();
+        return;
+      }
+      let nextPos = pos;
+      if (nextPos >= newActive.length) nextPos = 0;
+      state.currentIndex = newActive[nextPos];
+    }
+    state.flipped = false;
+    render();
+  }
+}
+
+function toggleBookmark() {
+  const idx = state.currentIndex;
+  if (isBookmarked(idx)) {
+    state.bookmarkedIds = state.bookmarkedIds.filter(i => i !== idx);
+  } else {
+    state.bookmarkedIds.push(idx);
+  }
+  // if the bookmarked-only filter is active and we just unbookmarked the
+  // current card, move on to keep the study set consistent
+  if (bookmarkedOnlyToggle.checked && !isBookmarked(idx)) {
+    ensureCurrentVisible();
+  }
+  render();
+}
+
+function resetProgress() {
+  if (!confirm("Reset all progress? This will unmark all known/bookmarked cards and cannot be undone.")) return;
+  state.knownIds = [];
+  state.bookmarkedIds = [];
+  state.currentIndex = 0;
+  state.flipped = false;
+  saveState();
+  render();
+}
+
+// ============ EVENTS ============
+cardEl.addEventListener("click", (e) => {
+  if (e.target.closest(".speak-btn") || e.target.closest(".bookmark-btn")) return;
+  if (activeIndices().length === 0) return;
+  flip();
+});
+
+knownBtn.addEventListener("click", toggleKnown);
+document.getElementById("prevBtn").addEventListener("click", goPrev);
+document.getElementById("nextBtn").addEventListener("click", goNext);
+document.getElementById("randomBtn").addEventListener("click", goRandom);
+document.getElementById("resetBtn").addEventListener("click", resetProgress);
+
+document.getElementById("gotoBtn").addEventListener("click", () => {
+  const n = parseInt(gotoInput.value, 10);
+  if (!isNaN(n)) goToNumber(n);
+});
+gotoInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    const n = parseInt(gotoInput.value, 10);
+    if (!isNaN(n)) goToNumber(n);
+  }
+});
+
+hideKnownToggle.addEventListener("change", () => {
+  state.flipped = false;
+  ensureCurrentVisible();
+  render();
+});
+
+bookmarkedOnlyToggle.addEventListener("change", () => {
+  state.flipped = false;
+  ensureCurrentVisible();
+  render();
+});
+
+// Keyboard shortcuts
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT") return;
+  switch (e.key) {
+    case "ArrowRight": goNext(); break;
+    case "ArrowLeft": goPrev(); break;
+    case "ArrowUp":
+    case "ArrowDown":
+    case " ":
+      e.preventDefault();
+      flip();
+      break;
+    case "r": case "R": goRandom(); break;
+    case "k": case "K": toggleKnown(); break;
+    case "b": case "B": toggleBookmark(); break;
+  }
+});
+
+// ============ INIT ============
+loadState();
+render();
+</script>
+
+</body>
+</html>
